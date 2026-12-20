@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15121a">
+<title>Leilão de Presentes</title>
+<style>
+  :root {
+    --bg: #15121a; --card: #221d2a; --card2: #2e2739; --line: #40374d;
+    --ink: #fbf6ee; --muted: #b9afc7; --gold: #ffc94d; --accent: #ff8a3d;
+    --red: #ff6b6b; --green: #5fd39a; --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: clamp(17px, 1.6vw + 11px, 24px); -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.35;
+    padding-bottom: calc(env(safe-area-inset-bottom) + 1rem);
+  }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; touch-action: manipulation; }
+  button:disabled { cursor: not-allowed; opacity: .4; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+    padding: .7rem 1rem; border-bottom: 1px solid var(--line); position: sticky; top: 0;
+    background: var(--bg); z-index: 5;
+  }
+  .topbar h1 { font-size: 1.2rem; margin: 0; letter-spacing: .02em; }
+  main { max-width: 960px; margin: 0 auto; padding: 1rem; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; margin-bottom: 1rem; }
+  .card h2 { margin: 0 0 .8rem; font-size: 1.2rem; }
+  .muted { color: var(--muted); }
+  .small { font-size: .85rem; }
+
+  .btn {
+    min-height: 3.1rem; padding: .6rem 1rem; border-radius: 14px; border: 2px solid var(--line);
+    background: var(--card2); font-weight: 700; font-size: 1rem;
+  }
+  .btn.primary { background: var(--gold); color: #1d1606; border-color: var(--gold); }
+  .btn.hammer { background: var(--accent); color: #1d0e03; border-color: var(--accent); }
+  .btn.danger { border-color: var(--red); color: var(--red); background: transparent; }
+  .btn.ghost { background: transparent; }
+  .btn.sm { min-height: 2.5rem; font-size: .85rem; padding: .3rem .8rem; }
+  .btn.block { width: 100%; }
+  .btn.big { min-height: 4rem; font-size: 1.25rem; }
+
+  .row { display: flex; gap: .6rem; }
+  .row > * { flex: 1; }
+
+  /* Setup */
+  .addform { display: flex; gap: .5rem; }
+  .addform input { flex: 1; min-width: 0; }
+  input[type=text], input[type=number], select {
+    width: 100%; min-height: 3.1rem; padding: .5rem .8rem; border-radius: 12px;
+    border: 2px solid var(--line); background: #17131d; font-size: 1.1rem;
+  }
+  .plist { list-style: none; margin: .8rem 0 0; padding: 0; display: grid; gap: .4rem; }
+  .plist li { display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+    background: var(--card2); border-radius: 12px; padding: .3rem .3rem .3rem .9rem; font-size: 1.1rem; }
+  .field { display: grid; gap: .3rem; margin-bottom: .9rem; }
+  .field label { font-weight: 600; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0 .8rem; }
+  .check { display: flex; gap: .7rem; align-items: center; font-weight: 600; margin-bottom: .9rem; }
+  .check input { width: 1.6rem; height: 1.6rem; accent-color: var(--gold); flex: none; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: .4rem; margin-bottom: 1rem; }
+  .tabs button { flex: 1; min-height: 2.9rem; border-radius: 999px; border: 2px solid var(--line); background: transparent; font-weight: 700; }
+  .tabs button[aria-selected=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  /* Stage */
+  .stage { text-align: center; padding: 1.2rem 1rem; background: radial-gradient(120% 90% at 50% 0%, #3a2a49 0%, var(--card) 70%); }
+  .round-label { color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; font-size: .85rem; }
+  .gift-of { font-size: clamp(1.1rem, 4.5vw, 1.6rem); font-weight: 700; margin-top: .4rem; }
+  .gift-name { font-size: clamp(2.1rem, 9vw, 4rem); font-weight: 800; margin: 0 0 .6rem; word-break: break-word; line-height: 1.1; }
+  .bid-amount { font-size: clamp(2.6rem, 13vw, 5.5rem); font-weight: 900; color: var(--gold); line-height: 1; font-variant-numeric: tabular-nums; }
+  .bid-amount.none { color: var(--muted); font-size: clamp(1.8rem, 8vw, 3rem); }
+  .bid-who { font-size: clamp(1.4rem, 6vw, 2.4rem); font-weight: 700; margin-top: .3rem; }
+
+  .banner { background: #3b2f12; border: 2px solid var(--gold); border-radius: var(--radius); padding: 1rem; margin-bottom: 1rem; text-align: center; }
+  .banner p { margin: 0 0 .7rem; font-weight: 600; }
+
+  .section-title { font-size: 1rem; color: var(--muted); margin: 0 0 .5rem; text-transform: uppercase; letter-spacing: .06em; }
+  .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .6rem; margin-bottom: 1rem; }
+  .pbtn {
+    min-height: 4.6rem; border-radius: 16px; border: 2px solid var(--line); background: var(--card2);
+    display: flex; flex-direction: column; justify-content: center; align-items: center; padding: .5rem; text-align: center;
+  }
+  .pbtn .n { font-weight: 800; font-size: 1.15rem; word-break: break-word; }
+  .pbtn .b { font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .pbtn.leader { border-color: var(--gold); background: #3b2f12; }
+  .pbtn.leader .b { color: var(--gold); }
+  .pbtn.selected { outline: 4px solid var(--ink); }
+
+  .actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: .6rem; }
+
+  /* Bid sheet */
+  .sheet-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 20; }
+  .sheet {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; background: var(--card);
+    border-top: 2px solid var(--gold); border-radius: 22px 22px 0 0;
+    padding: 1rem 1rem calc(env(safe-area-inset-bottom) + 1rem); max-width: 720px; margin: 0 auto;
+    box-shadow: 0 -10px 40px rgba(0,0,0,.5);
+  }
+  .sheet h2 { margin: 0; font-size: 1.5rem; }
+  .sheet .amount { font-size: 2.2rem; font-weight: 800; text-align: center; min-height: 4rem; color: var(--gold); }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; margin: .6rem 0; }
+  .err { min-height: 1.5rem; color: var(--red); font-weight: 600; margin: .3rem 0 .6rem; text-align: center; }
+  .ok { color: var(--green); }
+
+  /* Placar / histórico */
+  .board { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+  .board li { display: grid; grid-template-columns: 2rem 1fr auto; gap: .6rem; align-items: center; padding: .6rem .8rem;
+    background: var(--card2); border-radius: 12px; border: 2px solid transparent; }
+  .board .pos { color: var(--muted); font-weight: 700; }
+  .board .nm { font-weight: 700; font-size: 1.15rem; }
+  .board .sal { font-weight: 800; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+  .board li.won { border-color: var(--green); background: #183126; }
+  .tag { display: inline-block; font-size: .75rem; font-weight: 700; padding: .1rem .5rem; border-radius: 999px; background: var(--green); color: #082014; margin-left: .3rem; vertical-align: middle; }
+  .tag.gold { background: var(--gold); color: #1d1606; }
+
+  .log { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; font-size: .9rem; }
+  .log li { display: grid; grid-template-columns: auto 1fr; gap: .2rem .8rem; padding: .45rem .7rem; border-radius: 10px; background: var(--card2); }
+  .log .t { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .log li.k-arremate, .log li.k-arremate-auto { background: #183126; }
+  .log li.k-arremate-desfeito, .log li.k-lance-desfeito { background: #3a1d22; }
+
+  .results { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
+  .results li { display: grid; grid-template-columns: auto 1fr auto; gap: .8rem; align-items: center; background: var(--card2); border-radius: 14px; padding: .8rem 1rem; }
+  .results .g { font-weight: 800; color: var(--gold); }
+  .results .w { font-weight: 800; font-size: 1.25rem; }
+  .results .v { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .hero { text-align: center; font-size: clamp(2rem, 8vw, 3.5rem); margin: .3rem 0 1rem; }
+
+  #toast {
+    position: fixed; top: 4.2rem; left: 50%; transform: translateX(-50%); z-index: 40; max-width: 92vw;
+    padding: .8rem 1.1rem; border-radius: 14px; font-weight: 700; background: var(--ink); color: var(--bg);
+    box-shadow: 0 10px 30px rgba(0,0,0,.4);
+  }
+  #toast.erro { background: var(--red); color: #2a0606; }
+
+  .hdr { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; justify-content: flex-end; }
+  .chip { font-weight: 800; font-size: .8rem; padding: .25rem .6rem; border-radius: 999px; background: var(--card2); border: 1px solid var(--line); letter-spacing: .05em; }
+  .conn { font-size: .7rem; font-weight: 700; padding: .2rem .5rem; border-radius: 999px; }
+  .conn.on { background: #183126; color: var(--green); }
+  .conn.off { background: #3a1d22; color: var(--red); }
+  .conn.demo { background: #3b2f12; color: var(--gold); }
+  .center { text-align: center; }
+  a { color: var(--gold); }
+  .help summary { cursor: pointer; font-weight: 700; margin-top: 1rem; }
+  .help ol { padding-left: 1.2rem; }
+  .help li { margin-bottom: .4rem; }
+  pre { background: #17131d; border: 1px solid var(--line); border-radius: 12px; padding: .8rem; overflow: auto; font-size: .8rem; }
+  .warn { background: #3b2f12; border: 1px solid var(--gold); border-radius: 12px; padding: .6rem .8rem; font-size: .9rem; }
+  .invite { text-align: center; }
+  .qr { display: flex; justify-content: center; margin: .6rem 0; min-height: 2rem; }
+  .qr img { background: #fff; border-radius: 12px; max-width: 70vw; height: auto; image-rendering: pixelated; }
+  .codebig { font-size: 2.2rem; font-weight: 900; letter-spacing: .2em; color: var(--gold); }
+  .codebig.inline { font-size: inherit; letter-spacing: .1em; }
+  .invite input { font-size: .85rem; min-height: 2.6rem; }
+  .pin { font-size: .8rem; color: var(--muted); margin-left: .4rem; font-variant-numeric: tabular-nums; }
+  .namegrid { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .namebtn.sel { border-color: var(--gold); background: #3b2f12; }
+  .namecloud { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; }
+  .namecloud li { background: var(--card2); border-radius: 999px; padding: .3rem .8rem; font-weight: 700; }
+  .mebar { display: flex; justify-content: space-between; gap: .5rem; background: var(--card2); border-radius: 14px; padding: .6rem .9rem; margin-bottom: 1rem; }
+  .mybid input { font-size: 2.2rem; text-align: center; font-weight: 800; margin-top: .3rem; }
+  .pmsg { background: var(--card2); border: 2px solid var(--line); border-radius: var(--radius); padding: 1rem; text-align: center; font-size: 1.15rem; margin-bottom: 1rem; }
+  .big-msg { font-size: 1.3rem; }
+  .board li.me, .results li.me { outline: 3px solid var(--gold); }
+  .stage.tv .gift-name { font-size: clamp(3rem, 10vw, 7rem); }
+  .stage.tv .bid-amount { font-size: clamp(4rem, 16vw, 10rem); }
+  .stage.flash { animation: flash .9s ease-out; }
+  @keyframes flash { 0% { box-shadow: 0 0 0 0 rgba(255,201,77,.9); transform: scale(1.02); } 100% { box-shadow: 0 0 0 24px rgba(255,201,77,0); transform: scale(1); } }
+  @media (max-width: 480px) { .topbar h1 .long { display: none; } }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <h1>🎁 Leilão<span class="long"> de Presentes</span></h1>
+  <div id="hdr" class="hdr"></div>
+</header>
+<main id="app" aria-live="polite"></main>
+<div id="sheet-root"></div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+'use strict';
+
+/* ==========================================================================
+   REGRAS — funções puras. Nenhuma toca no DOM nem no localStorage.
+   reduce(estado, ação) => { state, error } e nunca altera o estado recebido.
+   ========================================================================== */
+const Rules = (() => {
+  const DEFAULT_CONFIG = {
+    initialBalance: 1000,
+    minBid: 10,
+    increment: 10,
+    oneWinPerPerson: true,
+    ownerCantBid: true,   // quem trouxe o presente não dá lance nele
+    closingPrice: 'zero', // 'zero' | 'min' — preço do último presente na regra de fechamento
+  };
+
+  function initialState() {
+    return {
+      version: 1,
+      phase: 'setup', // 'setup' | 'game' | 'final'
+      config: { ...DEFAULT_CONFIG },
+      participants: [], // { id, name, balance }
+      giftOrder: [],     // ordem do leilão: id de quem trouxe cada presente (sorteada no início)
+      round: 0,          // índice da rodada atual em giftOrder
+      bids: [],          // lances da rodada atual: { participantId, amount, time }
+      wins: [],          // { round, participantId, amount, time, auto, bids }
+      log: [],           // { type, round, participantId, amount, time }
+      nextId: 1,
+    };
+  }
+
+  /** Aceita algo lido do localStorage e devolve um estado utilizável. */
+  function normalize(raw) {
+    // O Firebase não guarda listas vazias, então cada lista ausente volta como [].
+    if (!raw || typeof raw !== 'object') return initialState();
+    const base = initialState();
+    const s = {
+      ...base, ...raw,
+      config: { ...DEFAULT_CONFIG, ...(raw.config || {}) },
+      participants: Array.isArray(raw.participants) ? raw.participants : [],
+      bids: Array.isArray(raw.bids) ? raw.bids : [],
+      wins: Array.isArray(raw.wins) ? raw.wins : [],
+      log: Array.isArray(raw.log) ? raw.log : [],
+    };
+    if (s.phase !== 'setup' && (!Array.isArray(s.giftOrder) || s.giftOrder.length !== s.participants.length)) {
+      s.giftOrder = s.participants.map((p) => p.id);
+    }
+    for (const x of [...s.wins, ...s.log]) if (x.giftOwnerId == null) x.giftOwnerId = s.giftOrder[x.round - 1] ?? null;
+    return s;
+  }
+
+  const clone = (s) => JSON.parse(JSON.stringify(s));
+  const money = (n) => 'R$ ' + Number(n).toLocaleString('pt-BR');
+  const isInt = (n) => typeof n === 'number' && Number.isInteger(n);
+
+  const giftCount = (s) => s.participants.length;
+  const findParticipant = (s, id) => s.participants.find((p) => p.id === id) || null;
+  const winOf = (s, id) => s.wins.find((w) => w.participantId === id) || null;
+  const hasWon = (s, id) => s.wins.some((w) => w.participantId === id);
+  const isEligible = (s, id) => !(s.config.oneWinPerPerson && hasWon(s, id));
+  const eligibleParticipants = (s) => s.participants.filter((p) => isEligible(s, p.id));
+  const currentBid = (s) => (s.bids.length ? s.bids[s.bids.length - 1] : null);
+  const remainingGifts = (s) => giftCount(s) - s.wins.length;
+  /** id de quem trouxe o presente da rodada (padrão: rodada atual). */
+  const giftOwnerId = (s, roundIndex = s.round) => s.giftOrder[roundIndex] ?? null;
+  const giftLabel = (s, ownerId) => 'Presente de ' + (findParticipant(s, ownerId)?.name ?? '?');
+
+  /** Sorteio da ordem dos presentes (fora do reduce, que continua puro). */
+  function shuffledOrder(participants, random = Math.random) {
+    const ids = participants.map((p) => p.id);
+    for (let i = ids.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+    }
+    return ids;
+  }
+
+  function isValidOrder(order, participants) {
+    if (!Array.isArray(order) || order.length !== participants.length) return false;
+    const ids = new Set(participants.map((p) => p.id));
+    return new Set(order).size === order.length && order.every((id) => ids.has(id));
+  }
+
+  /** Valor sugerido para o próximo lance. */
+  function suggestedBid(s) {
+    const c = currentBid(s);
+    return c ? c.amount + s.config.increment : s.config.minBid;
+  }
+
+  function validateConfig(c) {
+    if (!isInt(c.initialBalance) || c.initialBalance < 1) return 'O saldo inicial precisa ser um número inteiro maior que zero.';
+    if (!isInt(c.minBid) || c.minBid < 1) return 'O lance mínimo precisa ser um número inteiro maior que zero.';
+    if (!isInt(c.increment) || c.increment < 1) return 'O incremento precisa ser um número inteiro maior que zero.';
+    if (c.minBid > c.initialBalance) return 'O lance mínimo não pode ser maior que o saldo inicial.';
+    if (c.closingPrice !== 'zero' && c.closingPrice !== 'min') return 'Opção de fechamento inválida.';
+    return null;
+  }
+
+  function validateName(s, name) {
+    if (!name) return 'Digite um nome.';
+    if (name.length > 30) return 'Nome muito longo (máximo 30 letras).';
+    const lower = name.toLocaleLowerCase('pt-BR');
+    if (s.participants.some((p) => p.name.toLocaleLowerCase('pt-BR') === lower)) return `"${name}" já está na lista.`;
+    return null;
+  }
+
+  /** Devolve null se o lance é válido, ou a mensagem de erro. */
+  function validateBid(s, participantId, amount) {
+    if (s.phase !== 'game') return 'O leilão não está em andamento.';
+    const p = findParticipant(s, participantId);
+    if (!p) return 'Participante não encontrado.';
+    if (!isInt(amount) || amount <= 0) return 'Informe um valor inteiro maior que zero.';
+    if (!isEligible(s, participantId)) return `${p.name} já ganhou um presente.`;
+    if (s.config.ownerCantBid && giftOwnerId(s) === participantId) return `${p.name} trouxe este presente e não pode dar lance nele.`;
+    const c = currentBid(s);
+    if (c && c.participantId === participantId) return `${p.name} já tem o maior lance.`;
+    if (amount < s.config.minBid) return `O lance mínimo é ${money(s.config.minBid)}.`;
+    if (c && amount <= c.amount) return `O lance precisa ser maior que ${money(c.amount)}.`;
+    if (amount > p.balance) return `${p.name} só tem ${money(p.balance)}.`;
+    return null;
+  }
+
+  /** Participante que recebe o último presente pela regra de fechamento, ou null. */
+  function closingCandidate(s) {
+    if (s.phase !== 'game' || remainingGifts(s) !== 1 || s.bids.length) return null;
+    const el = eligibleParticipants(s);
+    return el.length === 1 ? el[0] : null;
+  }
+
+  function closingPrice(s, p) {
+    return s.config.closingPrice === 'min' ? Math.min(s.config.minBid, p.balance) : 0;
+  }
+
+  // --- auxiliares internos: alteram a CÓPIA criada em reduce ---
+
+  /**
+   * Com "1 presente por pessoa" e "dono não dá lance" ligados, a última pessoa da
+   * disputa poderia ficar com o próprio presente. Quando faltam 2 presentes e o dono
+   * do último ainda está na disputa (e o dono do atual não), os dois trocam de lugar:
+   * o presente dele vai a leilão agora e ele recebe o outro.
+   */
+  function protectLastGift(s, now) {
+    if (s.phase !== 'game' || !s.config.oneWinPerPerson || !s.config.ownerCantBid) return;
+    if (remainingGifts(s) !== 2 || s.bids.length) return;
+    const cur = s.round, last = s.round + 1;
+    const curOwner = s.giftOrder[cur], lastOwner = s.giftOrder[last];
+    if (isEligible(s, lastOwner) && !isEligible(s, curOwner)) {
+      s.giftOrder[cur] = lastOwner;
+      s.giftOrder[last] = curOwner;
+      s.log.push({ type: 'ordem-trocada', round: cur + 1, giftOwnerId: lastOwner, participantId: lastOwner, amount: 0, time: now });
+    }
+  }
+
+  function beginRound(s, now) {
+    protectLastGift(s, now);
+    applyClosingRule(s, now);
+  }
+
+  function advance(s, now) {
+    s.bids = [];
+    s.round = s.wins.length;
+    if (s.round >= giftCount(s)) s.phase = 'final';
+    else beginRound(s, now);
+  }
+
+  function applyClosingRule(s, now) {
+    const p = closingCandidate(s);
+    if (!p) return;
+    const price = closingPrice(s, p);
+    const owner = giftOwnerId(s);
+    p.balance -= price;
+    s.wins.push({ round: s.round + 1, giftOwnerId: owner, participantId: p.id, amount: price, time: now, auto: true, bids: [] });
+    s.log.push({ type: 'arremate-auto', round: s.round + 1, giftOwnerId: owner, participantId: p.id, amount: price, time: now });
+    advance(s, now);
+  }
+
+  function reduce(state, action) {
+    const fail = (error) => ({ state, error });
+    const done = (s) => ({ state: s, error: null });
+    const s = clone(state);
+    const now = action.now ?? Date.now();
+
+    switch (action.type) {
+      case 'ADD_PARTICIPANT': {
+        if (s.phase !== 'setup') return fail('Só dá para cadastrar antes de começar.');
+        const name = String(action.name ?? '').trim().replace(/\s+/g, ' ');
+        const e = validateName(s, name);
+        if (e) return fail(e);
+        // pin: código de 4 dígitos que o celular do participante guarda para se identificar
+        s.participants.push({ id: s.nextId++, name, balance: s.config.initialBalance, pin: String(action.pin ?? '') });
+        return done(s);
+      }
+      case 'REMOVE_PARTICIPANT': {
+        if (s.phase !== 'setup') return fail('Só dá para remover antes de começar.');
+        s.participants = s.participants.filter((p) => p.id !== action.id);
+        return done(s);
+      }
+      case 'SET_CONFIG': {
+        if (s.phase !== 'setup') return fail('As regras não mudam depois que o leilão começa.');
+        const cfg = { ...s.config, ...action.config };
+        const e = validateConfig(cfg);
+        if (e) return fail(e);
+        s.config = cfg;
+        s.participants.forEach((p) => { p.balance = cfg.initialBalance; });
+        return done(s);
+      }
+      case 'START': {
+        if (s.phase !== 'setup') return fail('O leilão já começou.');
+        if (s.participants.length < 2) return fail('Cadastre pelo menos 2 participantes.');
+        const e = validateConfig(s.config);
+        if (e) return fail(e);
+        const order = action.order ?? s.participants.map((p) => p.id);
+        if (!isValidOrder(order, s.participants)) return fail('Ordem dos presentes inválida.');
+        s.participants.forEach((p) => { p.balance = s.config.initialBalance; });
+        Object.assign(s, { phase: 'game', giftOrder: [...order], round: 0, bids: [], wins: [], log: [] });
+        beginRound(s, now);
+        return done(s);
+      }
+      case 'BID': {
+        const e = validateBid(s, action.participantId, action.amount);
+        if (e) return fail(e);
+        s.bids.push({ participantId: action.participantId, amount: action.amount, time: now });
+        s.log.push({ type: 'lance', round: s.round + 1, giftOwnerId: giftOwnerId(s), participantId: action.participantId, amount: action.amount, time: now });
+        return done(s);
+      }
+      case 'UNDO_BID': {
+        if (s.phase !== 'game' || !s.bids.length) return fail('Não há lance para desfazer nesta rodada.');
+        const b = s.bids.pop();
+        s.log.push({ type: 'lance-desfeito', round: s.round + 1, giftOwnerId: giftOwnerId(s), participantId: b.participantId, amount: b.amount, time: now });
+        return done(s);
+      }
+      case 'HAMMER': {
+        if (s.phase !== 'game') return fail('O leilão não está em andamento.');
+        const c = currentBid(s);
+        if (!c) return fail('Ninguém deu lance nesta rodada.');
+        const p = findParticipant(s, c.participantId);
+        if (!p || c.amount > p.balance) return fail('Saldo insuficiente para arrematar.');
+        const owner = giftOwnerId(s);
+        p.balance -= c.amount;
+        s.wins.push({ round: s.round + 1, giftOwnerId: owner, participantId: p.id, amount: c.amount, time: now, auto: false, bids: s.bids });
+        s.log.push({ type: 'arremate', round: s.round + 1, giftOwnerId: owner, participantId: p.id, amount: c.amount, time: now });
+        advance(s, now);
+        return done(s);
+      }
+      case 'CLOSE_LAST': {
+        if (!closingCandidate(s)) return fail('A regra de fechamento não se aplica agora.');
+        applyClosingRule(s, now);
+        return done(s);
+      }
+      case 'UNDO_HAMMER': {
+        if (s.phase === 'setup' || !s.wins.length) return fail('Não há arremate para desfazer.');
+        const w = s.wins.pop();
+        const p = findParticipant(s, w.participantId);
+        if (p) p.balance += w.amount;
+        s.round = w.round - 1;
+        s.bids = w.bids || [];
+        s.phase = 'game';
+        s.log.push({ type: 'arremate-desfeito', round: w.round, giftOwnerId: w.giftOwnerId, participantId: w.participantId, amount: w.amount, time: now });
+        protectLastGift(s, now);
+        return done(s);
+      }
+      case 'RESET': // novo jogo na mesma sala: mantém a sala (meta) e as regras
+        return done({ ...initialState(), meta: s.meta ?? null, config: s.config });
+      default:
+        return fail('Ação desconhecida: ' + action.type);
+    }
+  }
+
+  return {
+    DEFAULT_CONFIG, initialState, normalize, reduce, money,
+    validateBid, validateConfig, validateName,
+    currentBid, suggestedBid, findParticipant, hasWon, winOf, isEligible,
+    eligibleParticipants, remainingGifts, giftCount, closingCandidate, closingPrice,
+    giftOwnerId, giftLabel, shuffledOrder,
+  };
+})();
+
+/* ==========================================================================
+   TESTES — no console do navegador: Testes.rodar()
+   (ou abra a página com #testes no fim do endereço)
+   ========================================================================== */
+const Testes = (() => {
+  const R = Rules;
+  function jogo(nomes, config = {}) {
+    let s = R.initialState();
+    s = R.reduce(s, { type: 'SET_CONFIG', config }).state;
+    for (const name of nomes) s = R.reduce(s, { type: 'ADD_PARTICIPANT', name }).state;
+    return R.reduce(s, { type: 'START', now: 0 }).state;
+  }
+  const id = (s, nome) => s.participants.find((p) => p.name === nome).id;
+  const lance = (s, nome, amount) => R.reduce(s, { type: 'BID', participantId: id(s, nome), amount, now: 1 });
+  const ok = (r) => { if (r.error) throw new Error('erro inesperado: ' + r.error); return r.state; };
+
+  // Sem "order", a ordem dos presentes é a do cadastro: o 1º nome é o dono do presente da rodada 1.
+  const casos = {
+    'lance válido é aceito'() {
+      const s = ok(lance(jogo(['Zé', 'Ana', 'Bia']), 'Ana', 50));
+      return R.currentBid(s).amount === 50;
+    },
+    'lance abaixo do mínimo é recusado'() {
+      return !!lance(jogo(['Zé', 'Ana', 'Bia'], { minBid: 20 }), 'Ana', 10).error;
+    },
+    'lance igual ao atual é recusado'() {
+      const s = ok(lance(jogo(['Zé', 'Ana', 'Bia']), 'Ana', 50));
+      return !!lance(s, 'Bia', 50).error;
+    },
+    'lance menor que o atual é recusado'() {
+      const s = ok(lance(jogo(['Zé', 'Ana', 'Bia']), 'Ana', 50));
+      return !!lance(s, 'Bia', 40).error;
+    },
+    'lance maior que o saldo é recusado'() {
+      return !!lance(jogo(['Zé', 'Ana', 'Bia'], { initialBalance: 100 }), 'Ana', 101).error;
+    },
+    'lance igual ao saldo é aceito'() {
+      return !lance(jogo(['Zé', 'Ana', 'Bia'], { initialBalance: 100 }), 'Ana', 100).error;
+    },
+    'valor quebrado, zero, negativo ou texto é recusado'() {
+      const s = jogo(['Zé', 'Ana', 'Bia']);
+      return [10.5, 0, -10, NaN, '50'].every((v) => !!lance(s, 'Ana', v).error);
+    },
+    'quem já tem o maior lance não cobre a si mesmo'() {
+      const s = ok(lance(jogo(['Zé', 'Ana', 'Bia']), 'Ana', 50));
+      return !!lance(s, 'Ana', 60).error;
+    },
+    'quem trouxe o presente não pode dar lance nele'() {
+      const e = lance(jogo(['Ana', 'Bia', 'Cau']), 'Ana', 50).error;
+      return !!e && e.includes('trouxe');
+    },
+    'com a regra desligada, quem trouxe pode dar lance'() {
+      return !lance(jogo(['Ana', 'Bia', 'Cau'], { ownerCantBid: false }), 'Ana', 50).error;
+    },
+    'quem já ganhou não pode dar lance (regra ligada)'() {
+      let s = ok(lance(jogo(['Zé', 'Ana', 'Bia', 'Cau']), 'Ana', 50));
+      s = ok(R.reduce(s, { type: 'HAMMER' }));
+      const e = lance(s, 'Ana', 10).error;
+      return !!e && e.includes('já ganhou');
+    },
+    'quem já ganhou pode dar lance (regra desligada)'() {
+      let s = ok(lance(jogo(['Zé', 'Ana', 'Bia', 'Cau'], { oneWinPerPerson: false }), 'Bia', 50));
+      s = ok(R.reduce(s, { type: 'HAMMER' }));
+      return !lance(s, 'Bia', 10).error;
+    },
+    'ordem sorteada é respeitada'() {
+      let s = R.initialState();
+      for (const name of ['Ana', 'Bia', 'Cau']) s = R.reduce(s, { type: 'ADD_PARTICIPANT', name }).state;
+      s = ok(R.reduce(s, { type: 'START', order: [3, 1, 2] }));
+      return R.giftOwnerId(s) === 3 && R.giftLabel(s, 3) === 'Presente de Cau';
+    },
+    'ordem inválida é recusada'() {
+      let s = R.initialState();
+      for (const name of ['Ana', 'Bia', 'Cau']) s = R.reduce(s, { type: 'ADD_PARTICIPANT', name }).state;
+      return !!R.reduce(s, { type: 'START', order: [1, 1, 2] }).error && !!R.reduce(s, { type: 'START', order: [1, 2] }).error;
+    },
+    'sorteio gera uma ordem com todos os participantes'() {
+      const ps = [1, 2, 3, 4, 5].map((id) => ({ id }));
+      return R.shuffledOrder(ps).slice().sort().join() === '1,2,3,4,5';
+    },
+    'arrematar debita o saldo e registra o presente'() {
+      let s = ok(lance(jogo(['Zé', 'Ana', 'Bia', 'Cau']), 'Ana', 300));
+      s = ok(R.reduce(s, { type: 'HAMMER' }));
+      const ana = s.participants.find((p) => p.name === 'Ana');
+      const ze = s.participants.find((p) => p.name === 'Zé');
+      return ana.balance === 700 && s.wins[0].participantId === ana.id && s.wins[0].giftOwnerId === ze.id && s.round === 1;
+    },
+    'arrematar sem lance é recusado'() {
+      return !!R.reduce(jogo(['Ana', 'Bia']), { type: 'HAMMER' }).error;
+    },
+    'desfazer lance volta ao lance anterior'() {
+      let s = ok(lance(jogo(['Zé', 'Ana', 'Bia']), 'Ana', 50));
+      s = ok(lance(s, 'Bia', 60));
+      s = ok(R.reduce(s, { type: 'UNDO_BID' }));
+      return R.currentBid(s).amount === 50;
+    },
+    'desfazer arremate estorna o saldo e reabre a rodada'() {
+      let s = ok(lance(jogo(['Zé', 'Ana', 'Bia', 'Cau']), 'Ana', 300));
+      s = ok(R.reduce(s, { type: 'HAMMER' }));
+      s = ok(R.reduce(s, { type: 'UNDO_HAMMER' }));
+      return s.participants.every((p) => p.balance === 1000) && s.wins.length === 0 && s.round === 0 && R.currentBid(s).amount === 300;
+    },
+    'fechamento: último presente sai por 0'() {
+      let s = ok(lance(jogo(['Ana', 'Bia']), 'Bia', 100));
+      s = ok(R.reduce(s, { type: 'HAMMER' }));
+      const ana = s.participants.find((p) => p.name === 'Ana');
+      return s.phase === 'final' && s.wins[1].participantId === ana.id && s.wins[1].amount === 0 && s.wins[1].auto && ana.balance === 1000;
+    },
+    'fechamento: último presente pelo lance mínimo (configurável)'() {
+      let s = ok(lance(jogo(['Ana', 'Bia'], { closingPrice: 'min', minBid: 25 }), 'Bia', 100));
+      s = ok(R.reduce(s, { type: 'HAMMER' }));
+      return s.wins[1].amount === 25 && s.participants.find((p) => p.name === 'Ana').balance === 975;
+    },
+    'ninguém fica com o próprio presente no final (troca automática)'() {
+      // Ordem: Ana, Bia, Cau. Bia leva o da Ana; sobram Ana e Cau, e o último seria o da Cau.
+      let s = ok(lance(jogo(['Ana', 'Bia', 'Cau']), 'Bia', 50));
+      s = ok(R.reduce(s, { type: 'HAMMER' }));
+      const cau = s.participants.find((p) => p.name === 'Cau');
+      if (R.giftOwnerId(s) !== cau.id) return false; // o presente da Cau foi para agora
+      s = ok(R.reduce(ok(lance(s, 'Ana', 10)), { type: 'HAMMER' }));
+      return s.phase === 'final' && s.wins.every((w) => w.participantId !== w.giftOwnerId);
+    },
+    'regra desligada: termina quando acabam os presentes'() {
+      let s = jogo(['Ana', 'Bia'], { oneWinPerPerson: false });
+      s = ok(R.reduce(ok(lance(s, 'Bia', 10)), { type: 'HAMMER' }));
+      s = ok(R.reduce(ok(lance(s, 'Ana', 20)), { type: 'HAMMER' }));
+      return s.phase === 'final' && s.wins.length === 2;
+    },
+    'reduce não altera o estado recebido'() {
+      const s = jogo(['Ana', 'Bia']);
+      const antes = JSON.stringify(s);
+      R.reduce(s, { type: 'BID', participantId: s.participants[1].id, amount: 50 });
+      return JSON.stringify(s) === antes;
+    },
+    'nome repetido ou vazio é recusado'() {
+      let s = R.reduce(R.initialState(), { type: 'ADD_PARTICIPANT', name: 'Ana' }).state;
+      return !!R.reduce(s, { type: 'ADD_PARTICIPANT', name: ' ana ' }).error && !!R.reduce(s, { type: 'ADD_PARTICIPANT', name: '  ' }).error;
+    },
+    'estado vindo do Firebase sem listas vazias é recuperado'() {
+      let s = ok(lance(jogo(['Zé', 'Ana', 'Bia']), 'Ana', 50));
+      s = ok(R.reduce(s, { type: 'HAMMER' }));
+      const semVazias = JSON.parse(JSON.stringify(s), (k, v) => (Array.isArray(v) && !v.length ? undefined : v));
+      const n = R.normalize(semVazias);
+      const setup = R.normalize({ phase: 'setup', config: { minBid: 5 }, meta: { hostKey: 'x' } });
+      return Array.isArray(n.bids) && n.wins.length === 1 && !lance(n, 'Zé', 10).error &&
+        setup.participants.length === 0 && setup.config.minBid === 5 && setup.meta.hostKey === 'x';
+    },
+    'novo jogo mantém a sala e as regras'() {
+      let s = R.reduce(R.initialState(), { type: 'SET_CONFIG', config: { minBid: 30 } }).state;
+      s = { ...s, meta: { hostKey: 'abc' } };
+      s = R.reduce(s, { type: 'ADD_PARTICIPANT', name: 'Ana', pin: '1234' }).state;
+      const r = ok(R.reduce(s, { type: 'RESET' }));
+      return s.participants[0].pin === '1234' && r.participants.length === 0 && r.meta.hostKey === 'abc' && r.config.minBid === 30;
+    },
+    'não começa com menos de 2 participantes'() {
+      const s = R.reduce(R.initialState(), { type: 'ADD_PARTICIPANT', name: 'Ana' }).state;
+      return !!R.reduce(s, { type: 'START' }).error;
+    },
+    'saldo nunca negativo e ninguém leva o próprio presente (ações aleatórias)'() {
+      let seed = 42;
+      const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
+      const tipos = ['BID', 'BID', 'BID', 'BID', 'HAMMER', 'HAMMER', 'UNDO_BID', 'UNDO_HAMMER', 'CLOSE_LAST'];
+      for (let jogoN = 0; jogoN < 60; jogoN++) {
+        const oneWin = jogoN % 3 !== 0;
+        const nomes = ['A', 'B', 'C', 'D', 'E', 'F'].slice(0, 2 + (jogoN % 5));
+        let s = R.initialState();
+        s = R.reduce(s, { type: 'SET_CONFIG', config: { oneWinPerPerson: oneWin, initialBalance: 200 } }).state;
+        for (const name of nomes) s = R.reduce(s, { type: 'ADD_PARTICIPANT', name }).state;
+        s = ok(R.reduce(s, { type: 'START', order: R.shuffledOrder(s.participants, () => rnd(1000) / 1000) }));
+        for (let i = 0; i < 300; i++) {
+          const type = tipos[rnd(tipos.length)];
+          const p = s.participants[rnd(s.participants.length)];
+          s = R.reduce(s, { type, participantId: p.id, amount: 1 + rnd(260) }).state;
+          if (s.participants.some((x) => x.balance < 0 || x.balance > 200)) return false;
+          if (s.wins.some((w) => w.participantId === w.giftOwnerId)) return false;
+          if (oneWin && new Set(s.wins.map((w) => w.participantId)).size !== s.wins.length) return false;
+          if (s.phase === 'game' && R.remainingGifts(s) === 1 && oneWin && !s.bids.length && !R.closingCandidate(s)) return false;
+        }
+      }
+      return true;
+    },
+  };
+
+  function rodar() {
+    let passou = 0;
+    const falhas = [];
+    for (const [nome, fn] of Object.entries(casos)) {
+      let res;
+      try { res = fn() === true; } catch (e) { res = false; console.error(nome, e); }
+      if (res) passou++; else falhas.push(nome);
+      console.log(`${res ? '✅' : '❌'} ${nome}`);
+    }
+    const total = Object.keys(casos).length;
+    console.log(`\n${passou}/${total} testes passaram.` + (falhas.length ? ' Falharam: ' + falhas.join('; ') : ''));
+    return { passou, total, falhas };
+  }
+  return { rodar };
+})();
+
+/* ==========================================================================
+   CONFIGURAÇÃO ONLINE (opcional)
+   Cole aqui a URL do Realtime Database do seu projeto Firebase, por exemplo
+   'https://meu-leilao-default-rtdb.firebaseio.com'. Se ficar vazio, a própria
+   página pede a URL na primeira vez e a coloca no link de convite.
+   ========================================================================== */
+const FIREBASE_DATABASE_URL = 'https://leilao-presentes-default-rtdb.firebaseio.com';
+
+/* ==========================================================================
+   APLICATIVO — conexão, salas, renderização
+   ========================================================================== */
+if (typeof document !== 'undefined') (function app() {
+  const R = Rules;
+  const money = R.money;
+  const $ = (id) => document.getElementById(id);
+  const $app = $('app');
+  const $sheetRoot = $('sheet-root');
+  const $toast = $('toast');
+  const $hdr = $('hdr');
+
+  const LS = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+    del(k) { try { localStorage.removeItem(k); } catch (e) { /* nada */ } },
+  };
+
+  const params = new URLSearchParams(location.search);
+  const conf = {
+    demo: params.get('demo') === '1',
+    dbUrl: params.get('db') || FIREBASE_DATABASE_URL || LS.get('leilao:dbUrl') || '',
+    tv: params.get('tela') === '1',
+  };
+  // Quem eu sou na sala (leiloeiro ou participante). No modo demonstração cada aba é
+  // um "celular", então a identidade fica na aba (sessionStorage) e não no navegador.
+  const ID = conf.demo ? {
+    get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { sessionStorage.setItem(k, v); return true; } catch (e) { return false; } },
+    del(k) { try { sessionStorage.removeItem(k); } catch (e) { /* nada */ } },
+  } : LS;
+  const codeParam = (params.get('sala') || '').toUpperCase();
+  const code = /^[A-Z0-9]{4,8}$/.test(codeParam) ? codeParam : '';
+
+  let backend = null;   // DemoBackend ou FirebaseBackend
+  let state = null;     // estado da sala, sempre vindo do banco
+  let loaded = false;   // já recebemos a primeira resposta do banco?
+  let online = false;
+  let lastBidKey = null;
+  const ui = { tab: 'leilao', selectedId: null, bidValue: '', myBid: '', busy: false, pickId: null, watching: conf.tv, loadError: null };
+
+  // ---------- utilitários ----------
+  const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const nameOf = (id) => { const p = state && R.findParticipant(state, id); return p ? esc(p.name) : '?'; };
+  const hora = (t) => new Date(t).toLocaleTimeString('pt-BR');
+  function randomString(len, alphabet) {
+    const a = new Uint32Array(len);
+    crypto.getRandomValues(a);
+    return Array.from(a, (n) => alphabet[n % alphabet.length]).join('');
+  }
+  const newPin = () => randomString(4, '0123456789');
+  const newRoomCode = () => randomString(5, 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789');
+  let toastTimer;
+  function toast(msg, isError = false) {
+    $toast.textContent = msg;
+    $toast.className = isError ? 'erro' : '';
+    $toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { $toast.hidden = true; }, isError ? 3500 : 2200);
+  }
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error('Não foi possível carregar ' + src));
+      document.head.appendChild(s);
+    });
+  }
+  function errMsg(e) {
+    const m = String((e && (e.code || e.message)) || e);
+    if (/permission/i.test(m)) return 'O Firebase recusou o acesso. Confira as regras do banco (veja o passo a passo).';
+    return 'Erro de conexão: ' + m;
+  }
+
+  // ---------- backends ----------
+  /** Modo demonstração: tudo fica neste navegador (várias abas simulam vários celulares). */
+  const DemoBackend = {
+    key: (c) => 'leilao-demo:' + c,
+    async init() { setOnline(true); },
+    subscribe(c, cb) {
+      const read = () => { const raw = LS.get(this.key(c)); cb(raw ? JSON.parse(raw) : null); };
+      this.notify = read;
+      window.addEventListener('storage', (e) => { if (e.key === this.key(c)) read(); });
+      setTimeout(read, 0);
+    },
+    async transact(c, fn) {
+      const raw = LS.get(this.key(c));
+      if (!raw) return { committed: true, state: null, error: null };
+      const r = fn(JSON.parse(raw));
+      if (r.error) return { committed: false, state: null, error: r.error };
+      if (!LS.set(this.key(c), JSON.stringify(r.state))) return { committed: false, state: null, error: 'Não foi possível salvar neste navegador.' };
+      if (this.notify) this.notify();
+      return { committed: true, state: r.state, error: null };
+    },
+    async create(c, initial) {
+      if (LS.get(this.key(c))) return false;
+      return LS.set(this.key(c), JSON.stringify(initial));
+    },
+  };
+
+  /** Online: Firebase Realtime Database. Cada mudança é uma transação, então dois lances ao mesmo tempo nunca se atropelam. */
+  const FirebaseBackend = {
+    async init(dbUrl) {
+      await loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');
+      await loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js');
+      if (!firebase.apps.length) firebase.initializeApp({ databaseURL: dbUrl });
+      this.db = firebase.database();
+      this.db.ref('.info/connected').on('value', (s) => setOnline(!!s.val()));
+    },
+    ref(c) { return this.db.ref('leiloes/' + c); },
+    subscribe(c, cb) {
+      this.ref(c).on('value', (s) => cb(s.val()), (e) => { ui.loadError = errMsg(e); loaded = true; render(); });
+    },
+    async transact(c, fn) {
+      let error = null;
+      const res = await this.ref(c).transaction((cur) => {
+        if (cur === null) return null; // ainda sem dados: o Firebase repete com o valor do servidor
+        const r = fn(cur);
+        error = r.error;
+        return r.error ? undefined : r.state; // undefined = cancelar
+      }, undefined, false);
+      return { committed: res.committed, state: res.snapshot.val(), error };
+    },
+    async create(c, initial) {
+      const res = await this.ref(c).transaction((cur) => (cur === null ? initial : undefined), undefined, false);
+      return res.committed;
+    },
+  };
+
+  function setOnline(v) { online = v; renderHeader(); }
+
+  /**
+   * ÚNICA porta de entrada para mudar o jogo: aplica a regra (Rules.reduce) dentro de
+   * uma transação no banco, que salva e avisa todos os celulares conectados.
+   * Devolve o novo estado, ou null se a ação foi recusada.
+   */
+  async function dispatch(action) {
+    if (!backend || !code || ui.busy) return null;
+    if (!conf.demo && !online) { toast('Sem conexão com a internet. Tente de novo em instantes.', true); return null; }
+    ui.busy = true;
+    const stamped = { ...action, now: Date.now() };
+    try {
+      const res = await backend.transact(code, (cur) => {
+        const r = R.reduce(R.normalize(cur), stamped);
+        return r.error ? r : { state: JSON.parse(JSON.stringify(r.state)), error: null };
+      });
+      if (res.error) { toast(res.error, true); return null; }
+      if (!res.committed) { toast('Não foi possível registrar. Tente de novo.', true); return null; }
+      if (res.state === null) { toast('Esta sala não existe mais.', true); return null; }
+      return R.normalize(res.state);
+    } catch (e) {
+      toast(errMsg(e), true);
+      return null;
+    } finally {
+      ui.busy = false;
+    }
+  }
+
+  // ---------- quem sou eu nesta sala ----------
+  const hostKeyName = () => 'leilao:host:' + code;
+  const meKeyName = () => 'leilao:me:' + code;
+  function me() {
+    if (!state) return null;
+    try {
+      const m = JSON.parse(ID.get(meKeyName()) || 'null');
+      const p = m && R.findParticipant(state, m.id);
+      return p && p.pin === m.pin ? p : null;
+    } catch (e) { return null; }
+  }
+  function role() {
+    if (!state) return null;
+    const hk = ID.get(hostKeyName());
+    if (hk && state.meta && state.meta.hostKey === hk) return 'host';
+    if (me()) return 'player';
+    if (ui.watching) return 'tv';
+    return 'join';
+  }
+  function roomLink(extra = {}) {
+    const q = new URLSearchParams();
+    q.set('sala', code);
+    if (conf.demo) q.set('demo', '1');
+    else if (conf.dbUrl && conf.dbUrl !== FIREBASE_DATABASE_URL) q.set('db', conf.dbUrl);
+    for (const [k, v] of Object.entries(extra)) q.set(k, v);
+    return location.origin + location.pathname + '?' + q.toString();
+  }
+  function goToRoom(c, extra = {}) {
+    const q = new URLSearchParams();
+    q.set('sala', c);
+    if (conf.demo) q.set('demo', '1');
+    else if (conf.dbUrl && conf.dbUrl !== FIREBASE_DATABASE_URL) q.set('db', conf.dbUrl);
+    for (const [k, v] of Object.entries(extra)) q.set(k, v);
+    location.href = location.pathname + '?' + q.toString();
+  }
+  function goHome() {
+    const q = new URLSearchParams();
+    if (conf.demo) q.set('demo', '1');
+    location.href = location.pathname + (q.toString() ? '?' + q : '');
+  }
+
+  // ---------- cabeçalho ----------
+  function renderHeader() {
+    const r = role();
+    const conn = !backend ? '' : conf.demo
+      ? '<span class="conn demo" title="Modo demonstração">demo</span>'
+      : `<span class="conn ${online ? 'on' : 'off'}">${online ? 'online' : 'sem conexão'}</span>`;
+    const chip = code ? `<span class="chip">Sala ${esc(code)}</span>` : '';
+    let btn = '';
+    if (r === 'host' && state && state.phase !== 'setup') btn = '<button class="btn sm danger" data-action="new-game">Novo jogo</button>';
+    else if (r === 'player' || r === 'tv') btn = '<button class="btn sm ghost" data-action="logout">Sair</button>';
+    $hdr.innerHTML = `${chip}${conn}${btn}`;
+  }
+
+  // ---------- telas: início ----------
+  function viewHome() {
+    if (!conf.demo && !conf.dbUrl) {
+      return `
+        <section class="card">
+          <h2>Configurar o leilão online</h2>
+          <p>Para cada pessoa dar lance no próprio celular, o leilão usa um banco de dados gratuito do Google (Firebase). Cole abaixo a URL do seu <strong>Realtime Database</strong>.</p>
+          <form data-form="db" autocomplete="off">
+            <div class="field">
+              <label for="dbUrl">URL do banco</label>
+              <input type="text" id="dbUrl" inputmode="url" placeholder="https://seu-projeto-default-rtdb.firebaseio.com">
+            </div>
+            <button class="btn primary block" type="submit">Salvar e continuar</button>
+          </form>
+          <details class="help"><summary>Como conseguir essa URL (5 minutos)</summary>
+            <ol>
+              <li>Acesse <strong>console.firebase.google.com</strong> e crie um projeto (pode desligar o Google Analytics).</li>
+              <li>No menu, abra <strong>Criação › Realtime Database</strong> e clique em <strong>Criar banco de dados</strong>. Escolha a localização e o <strong>modo de teste</strong>.</li>
+              <li>Na aba <strong>Regras</strong>, cole as regras abaixo e clique em <strong>Publicar</strong>.</li>
+              <li>Copie a URL que aparece no topo da aba <strong>Dados</strong> (termina em <em>firebaseio.com</em> ou <em>firebasedatabase.app</em>) e cole acima.</li>
+            </ol>
+            <pre>{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "leiloes": {
+      "$sala": { ".read": true, ".write": true }
+    }
+  }
+}</pre>
+          </details>
+        </section>
+        <section class="card">
+          <h2>Só quer experimentar?</h2>
+          <p class="muted">O modo demonstração funciona sem internet, mas só neste aparelho. Abra várias abas para simular vários celulares.</p>
+          <button class="btn block" data-action="demo">Experimentar em modo demonstração</button>
+        </section>`;
+    }
+    const last = LS.get('leilao:lastHost' + (conf.demo ? ':demo' : ''));
+    return `
+      <section class="card">
+        <h2>Sou o leiloeiro</h2>
+        <p class="muted">Cria uma sala nova e mostra o link para os participantes.</p>
+        <button class="btn primary big block" data-action="create">Criar novo leilão</button>
+        ${last ? `<button class="btn block" style="margin-top:.6rem" data-action="open-room" data-code="${esc(last)}">Voltar para a sala ${esc(last)}</button>` : ''}
+      </section>
+      <section class="card">
+        <h2>Sou participante</h2>
+        <form data-form="code" class="addform" autocomplete="off">
+          <input type="text" id="roomCode" maxlength="8" placeholder="Código da sala" style="text-transform:uppercase" aria-label="Código da sala">
+          <button class="btn primary" type="submit">Entrar</button>
+        </form>
+        <p class="muted small">O leiloeiro mostra o código ou o QR code da sala.</p>
+      </section>
+      ${conf.demo ? '<p class="muted small center">Modo demonstração: os dados ficam só neste aparelho. <a href="?" data-action="leave-demo">Sair do modo demonstração</a></p>'
+        : '<p class="muted small center"><a href="#" data-action="change-db">Trocar o banco de dados</a></p>'}`;
+  }
+
+  // ---------- telas compartilhadas ----------
+  function viewStage(extraClass = '') {
+    const n = R.giftCount(state);
+    const r = state.round + 1;
+    const c = R.currentBid(state);
+    const ownerId = R.giftOwnerId(state);
+    return `
+      <section class="card stage ${extraClass}" id="stage">
+        <div class="round-label">Rodada ${r} de ${n}</div>
+        <div class="gift-of">🎁 Presente de</div>
+        <div class="gift-name">${nameOf(ownerId)}</div>
+        ${c
+          ? `<div class="bid-amount">${money(c.amount)}</div><div class="bid-who">${nameOf(c.participantId)}</div>`
+          : `<div class="bid-amount none">Sem lances</div><div class="muted">Lance mínimo: ${money(state.config.minBid)}</div>`}
+      </section>`;
+  }
+
+  function viewTabs(list) {
+    const tab = ([k, label]) => `<button role="tab" aria-selected="${ui.tab === k}" data-action="tab" data-tab="${k}">${label}</button>`;
+    return `<nav class="tabs" role="tablist">${list.map(tab).join('')}</nav>`;
+  }
+
+  function viewBoard(highlightId = null) {
+    const sorted = [...state.participants].sort((a, b) => b.balance - a.balance || a.name.localeCompare(b.name, 'pt-BR'));
+    const rows = sorted.map((p, i) => {
+      const wins = state.wins.filter((x) => x.participantId === p.id);
+      const tags = wins.map((x) => `<span class="tag">🎁 de ${nameOf(x.giftOwnerId)} · ${money(x.amount)}</span>`).join('');
+      return `<li class="${wins.length ? 'won' : ''} ${p.id === highlightId ? 'me' : ''}"><span class="pos">${i + 1}º</span>
+        <span><span class="nm">${esc(p.name)}</span> ${tags}</span>
+        <span class="sal">${money(p.balance)}</span></li>`;
+    }).join('');
+    return `<section class="card"><h2>Placar</h2><ul class="board">${rows}</ul></section>`;
+  }
+
+  function viewResults(highlightId = null) {
+    const total = state.wins.reduce((sum, w) => sum + w.amount, 0);
+    const rows = [...state.wins].sort((a, b) => a.round - b.round).map((w) => `
+      <li class="${w.participantId === highlightId ? 'me' : ''}"><span class="g">🎁 Presente de ${nameOf(w.giftOwnerId)}</span>
+        <span class="w">${nameOf(w.participantId)}${w.auto ? ' <span class="tag gold">último</span>' : ''}</span>
+        <span class="v">${money(w.amount)}</span></li>`).join('');
+    return `
+      <div class="hero">🎉 Fim do leilão!</div>
+      <section class="card"><h2>Quem levou o quê</h2><ul class="results">${rows}</ul>
+        <p class="muted" style="margin:.8rem 0 0">Total gasto pelo grupo: <strong>${money(total)}</strong></p></section>`;
+  }
+
+  function viewWaiting(extra = '') {
+    const names = state.participants.map((p) => `<li>${esc(p.name)}</li>`).join('');
+    return `
+      <section class="card center">
+        <div class="hero" style="margin:0">⏳</div>
+        <h2>Aguardando o leiloeiro começar</h2>
+        ${extra}
+        <p class="muted">${state.participants.length} participante(s) na sala:</p>
+        <ul class="namecloud">${names}</ul>
+      </section>`;
+  }
+
+  // ---------- telas do leiloeiro ----------
+  function viewInvite() {
+    const link = roomLink();
+    const fileWarn = location.protocol === 'file:'
+      ? '<p class="warn">Esta página está aberta como arquivo do aparelho, então o link não funciona em outros celulares. Publique o arquivo (por exemplo, no GitHub Pages) e abra pelo endereço publicado.</p>' : '';
+    const demoWarn = conf.demo ? '<p class="warn">Modo demonstração: o link só funciona neste navegador (use outras abas para testar).</p>' : '';
+    return `
+      <section class="card invite">
+        <h2>Convide os participantes</h2>
+        <p>Cada pessoa abre o link (ou lê o QR code) no próprio celular e digita o nome.</p>
+        ${fileWarn}${demoWarn}
+        <div class="qr" id="qr" aria-label="QR code do link da sala"></div>
+        <div class="codebig">${esc(code)}</div>
+        <input type="text" readonly id="inviteLink" value="${esc(link)}" aria-label="Link da sala">
+        <div class="row" style="margin-top:.5rem">
+          <button class="btn" data-action="copy-link">Copiar link</button>
+          ${navigator.share ? '<button class="btn" data-action="share-link">Compartilhar</button>' : ''}
+        </div>
+        <p class="muted small" style="margin-bottom:0">Telão (só assistir): <a href="${esc(roomLink({ tela: '1' }))}" target="_blank" rel="noopener">abrir em outra tela</a></p>
+      </section>`;
+  }
+
+  function viewSetupHost() {
+    const c = state.config;
+    const items = state.participants.map((p) => `
+      <li><span>${esc(p.name)} <span class="pin">PIN ${esc(p.pin)}</span></span>
+        <button class="btn sm ghost" data-action="remove" data-id="${p.id}" aria-label="Remover ${esc(p.name)}">✕</button></li>`).join('');
+    return `
+      ${viewInvite()}
+      <section class="card">
+        <h2>Participantes (${state.participants.length})</h2>
+        <p class="muted small">Os nomes aparecem aqui conforme as pessoas entram. Também dá para adicionar quem não tem celular. O PIN serve para a pessoa entrar de novo num outro aparelho.</p>
+        <form class="addform" data-form="add" autocomplete="off">
+          <input type="text" id="nome" maxlength="30" placeholder="Nome do participante" enterkeyhint="done" aria-label="Nome do participante">
+          <button class="btn primary" type="submit">Adicionar</button>
+        </form>
+        ${items ? `<ul class="plist">${items}</ul>` : '<p class="muted">Ninguém entrou ainda.</p>'}
+      </section>
+      <section class="card">
+        <h2>Regras</h2>
+        <div class="field">
+          <label for="cfg-initialBalance">Saldo inicial de cada um</label>
+          <input type="number" inputmode="numeric" min="1" step="1" id="cfg-initialBalance" data-cfg="initialBalance" value="${c.initialBalance}">
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="cfg-minBid">Lance mínimo</label>
+            <input type="number" inputmode="numeric" min="1" step="1" id="cfg-minBid" data-cfg="minBid" value="${c.minBid}">
+          </div>
+          <div class="field">
+            <label for="cfg-increment">Incremento</label>
+            <input type="number" inputmode="numeric" min="1" step="1" id="cfg-increment" data-cfg="increment" value="${c.increment}">
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="cfg-oneWinPerPerson" data-cfg="oneWinPerPerson" ${c.oneWinPerPerson ? 'checked' : ''}>
+          Cada participante ganha no máximo 1 presente</label>
+        <label class="check"><input type="checkbox" id="cfg-ownerCantBid" data-cfg="ownerCantBid" ${c.ownerCantBid ? 'checked' : ''}>
+          Quem trouxe o presente não pode dar lance nele</label>
+        <div class="field">
+          <label for="cfg-closingPrice">Quando sobrar 1 pessoa e 1 presente</label>
+          <select id="cfg-closingPrice" data-cfg="closingPrice">
+            <option value="zero" ${c.closingPrice === 'zero' ? 'selected' : ''}>Ela leva de graça (R$ 0)</option>
+            <option value="min" ${c.closingPrice === 'min' ? 'selected' : ''}>Ela paga o lance mínimo</option>
+          </select>
+        </div>
+      </section>
+      <button class="btn primary big block" data-action="start" ${state.participants.length < 2 ? 'disabled' : ''}>Sortear a ordem e começar ▶</button>
+      ${state.participants.length < 2 ? '<p class="muted small center">É preciso pelo menos 2 participantes.</p>' : ''}`;
+  }
+
+  function viewAuctionHost() {
+    const c = R.currentBid(state);
+    const closer = R.closingCandidate(state);
+    const ownerId = R.giftOwnerId(state);
+    const players = state.participants.map((p) => {
+      const eligible = R.isEligible(state, p.id);
+      const isOwner = state.config.ownerCantBid && p.id === ownerId;
+      const win = R.winOf(state, p.id);
+      const leader = c && c.participantId === p.id;
+      const sub = !eligible && win ? `🎁 levou o de ${nameOf(win.giftOwnerId)}` : isOwner ? 'trouxe este' : money(p.balance);
+      return `<button class="pbtn ${leader ? 'leader' : ''}" data-action="select" data-id="${p.id}" ${eligible && !isOwner ? '' : 'disabled'}>
+          <span class="n">${esc(p.name)}</span><span class="b">${leader ? '★ maior lance' : sub}</span></button>`;
+    }).join('');
+    return `
+      ${viewStage()}
+      ${closer ? `
+        <div class="banner">
+          <p>Só resta ${esc(closer.name)} na disputa e só resta este presente.</p>
+          <button class="btn primary block" data-action="close-last">Entregar a ${esc(closer.name)} por ${money(R.closingPrice(state, closer))}</button>
+        </div>` : ''}
+      <div class="actions">
+        <button class="btn" data-action="undo-bid" ${state.bids.length ? '' : 'disabled'}>↶ Desfazer último lance</button>
+        <button class="btn hammer big" data-action="hammer" ${c ? '' : 'disabled'}>🔨 Arrematar${c ? ' por ' + money(c.amount) : ''}</button>
+      </div>
+      <h3 class="section-title" style="margin-top:1.2rem">Lance falado em voz alta? Toque no nome</h3>
+      <div class="pgrid">${players}</div>`;
+  }
+
+  function logText(e) {
+    const who = `<strong>${nameOf(e.participantId)}</strong>`;
+    switch (e.type) {
+      case 'lance': return `${who} deu lance de ${money(e.amount)}`;
+      case 'lance-desfeito': return `Lance de ${who} (${money(e.amount)}) desfeito`;
+      case 'arremate': return `🔨 ${who} arrematou por ${money(e.amount)}`;
+      case 'arremate-auto': return `🎁 ${who} recebeu o último presente por ${money(e.amount)}`;
+      case 'arremate-desfeito': return `↶ Arremate de ${who} desfeito, ${money(e.amount)} devolvidos`;
+      case 'ordem-trocada': return '🔀 Ordem ajustada: este presente foi a leilão antes, para ninguém ficar com o próprio presente';
+      default: return esc(e.type);
+    }
+  }
+
+  function viewHistory() {
+    const items = [...state.log].reverse().map((e) => `
+      <li class="k-${esc(e.type)}"><span class="t">${hora(e.time)}</span>
+        <span><span class="muted">Rodada ${e.round} · Presente de ${nameOf(e.giftOwnerId)}:</span> ${logText(e)}</span></li>`).join('');
+    return `
+      <section class="card">
+        <h2>Histórico</h2>
+        <button class="btn danger block" data-action="undo-hammer" ${state.wins.length ? '' : 'disabled'} style="margin-bottom:1rem">↶ Desfazer último arremate</button>
+        ${items ? `<ul class="log">${items}</ul>` : '<p class="muted">Nenhum lance ainda.</p>'}
+      </section>`;
+  }
+
+  function viewHost() {
+    if (state.phase === 'setup') return viewSetupHost();
+    if (state.phase === 'final') {
+      return `${viewResults()}${viewBoard()}
+        <div class="row">
+          <button class="btn" data-action="undo-hammer">↶ Desfazer último arremate</button>
+          <button class="btn danger" data-action="new-game">Novo jogo</button>
+        </div>`;
+    }
+    const tabs = viewTabs([['leilao', 'Leilão'], ['placar', 'Placar'], ['historico', 'Histórico'], ['convidar', 'Convidar']]);
+    const body = ui.tab === 'placar' ? viewBoard() : ui.tab === 'historico' ? viewHistory() : ui.tab === 'convidar' ? viewInvite() : viewAuctionHost();
+    return tabs + body;
+  }
+
+  // ---------- telas do participante ----------
+  function viewJoin() {
+    const taken = state.participants.map((p) => `
+      <button class="btn namebtn ${ui.pickId === p.id ? 'sel' : ''}" data-action="pick-name" data-id="${p.id}">${esc(p.name)}</button>`).join('');
+    const picked = ui.pickId && R.findParticipant(state, ui.pickId);
+    const pinForm = picked ? `
+      <form data-form="pin" class="card" autocomplete="off" style="margin-top:1rem">
+        <label for="pin" class="field"><span>PIN de <strong>${esc(picked.name)}</strong> (o leiloeiro vê na tela dele)</span></label>
+        <div class="addform">
+          <input type="text" id="pin" inputmode="numeric" maxlength="4" placeholder="0000" style="letter-spacing:.3em;text-align:center">
+          <button class="btn primary" type="submit">Entrar</button>
+        </div>
+      </form>` : '';
+    const newForm = state.phase === 'setup' ? `
+      <section class="card">
+        <h2>Entrar no leilão</h2>
+        <form class="addform" data-form="join" autocomplete="off">
+          <input type="text" id="joinName" maxlength="30" placeholder="Seu nome" enterkeyhint="go" aria-label="Seu nome">
+          <button class="btn primary" type="submit">Entrar</button>
+        </form>
+      </section>` : `
+      <section class="card"><h2>O leilão já começou</h2><p class="muted">Se você está na lista, toque no seu nome e digite o PIN que o leiloeiro mostra.</p></section>`;
+    return `
+      ${newForm}
+      ${taken ? `<section class="card"><h2>Já está na lista?</h2><p class="muted small">Toque no seu nome para entrar com o PIN (por exemplo, se trocou de celular).</p><div class="namegrid">${taken}</div>${pinForm}</section>` : ''}
+      <button class="btn block ghost" data-action="watch">📺 Só assistir (telão)</button>`;
+  }
+
+  function playerBlock(p) {
+    const c = R.currentBid(state);
+    const win = R.winOf(state, p.id);
+    if (!R.isEligible(state, p.id)) return `🎉 Você levou o presente de <strong>${nameOf(win.giftOwnerId)}</strong> por ${money(win.amount)}. Agora é só torcer!`;
+    if (state.config.ownerCantBid && R.giftOwnerId(state) === p.id) return '🎁 Este é o <strong>seu</strong> presente! Conte para todo mundo sobre ele, sem entregar o que é 😉';
+    if (c && c.participantId === p.id) return `🏆 Seu lance de <strong>${money(c.amount)}</strong> é o maior! Aguarde o leiloeiro…`;
+    if (p.balance < R.suggestedBid(state)) return `Seu saldo (${money(p.balance)}) não cobre o próximo lance (${money(R.suggestedBid(state))}).`;
+    return null;
+  }
+
+  function syncMyBid() {
+    const v = Number(ui.myBid);
+    const c = R.currentBid(state);
+    if (!Number.isInteger(v) || v < R.suggestedBid(state) || (c && v <= c.amount)) ui.myBid = String(R.suggestedBid(state));
+  }
+
+  function viewPlayer(p) {
+    const bar = `<div class="mebar"><span>👤 <strong>${esc(p.name)}</strong></span><span>Saldo <strong>${money(p.balance)}</strong></span></div>`;
+    if (state.phase === 'setup') return bar + viewWaiting(`<p>Você está dentro, <strong>${esc(p.name)}</strong>! Seu saldo é ${money(p.balance)}.</p>`);
+    if (state.phase === 'final') {
+      const mine = state.wins.filter((w) => w.participantId === p.id);
+      const msg = mine.length ? `<p class="center big-msg">Você levou o presente de <strong>${mine.map((w) => nameOf(w.giftOwnerId)).join(', ')}</strong>! 🎁</p>` : '';
+      return bar + msg + viewResults(p.id) + viewBoard(p.id);
+    }
+    const tabs = viewTabs([['leilao', 'Leilão'], ['placar', 'Placar']]);
+    if (ui.tab === 'placar') return bar + tabs + viewBoard(p.id);
+    const block = playerBlock(p);
+    let controls;
+    if (block) {
+      controls = `<div class="pmsg">${block}</div>`;
+    } else {
+      syncMyBid();
+      const inc = state.config.increment;
+      const step = (d) => `<button class="btn" data-action="my-step" data-d="${d}">${d > 0 ? '+' : '−'}${Math.abs(d)}</button>`;
+      controls = `
+        <section class="card mybid">
+          <label for="myBid" class="muted small">Seu lance</label>
+          <input type="number" inputmode="numeric" min="1" step="1" id="myBid" value="${esc(ui.myBid)}">
+          <div class="steps">${step(-inc)}${step(inc)}${step(inc * 5)}${step(inc * 10)}</div>
+          <div class="err" id="myErr"></div>
+          <button class="btn primary big block" data-action="send-bid" id="sendBid">Dar lance</button>
+        </section>`;
+    }
+    return bar + tabs + viewStage() + controls;
+  }
+
+  function refreshMyBid() {
+    const btn = $('sendBid');
+    if (!btn) return;
+    const p = me();
+    const v = String(ui.myBid).trim();
+    const amount = /^\d+$/.test(v) ? Number(v) : NaN;
+    const e = p ? R.validateBid(state, p.id, amount) : 'Entre na sala primeiro.';
+    $('myErr').textContent = e || '';
+    btn.disabled = !!e || ui.busy;
+    btn.textContent = e ? 'Dar lance' : `Dar lance de ${money(amount)}`;
+  }
+
+  // ---------- telão ----------
+  function viewTv() {
+    if (state.phase === 'setup') return viewWaiting(`<p class="center">Entre pelo celular com o código <strong class="codebig inline">${esc(code)}</strong></p>`);
+    if (state.phase === 'final') return viewResults() + viewBoard();
+    return viewStage('tv') + viewBoard();
+  }
+
+  // ---------- painel de lance do leiloeiro (para quem não está no celular) ----------
+  function viewSheet() {
+    const p = state && R.findParticipant(state, ui.selectedId);
+    if (!p || state.phase !== 'game' || role() !== 'host') return '';
+    const inc = state.config.increment;
+    const stepBtn = (d) => `<button class="btn" data-action="step" data-d="${d}">${d > 0 ? '+' : '−'}${Math.abs(d)}</button>`;
+    return `
+      <div class="sheet-backdrop" data-action="cancel-bid"></div>
+      <div class="sheet" role="dialog" aria-modal="true" aria-label="Lance de ${esc(p.name)}">
+        <div class="row" style="align-items:baseline">
+          <h2>${esc(p.name)}</h2>
+          <span class="muted" style="text-align:right">saldo ${money(p.balance)}</span>
+        </div>
+        <div class="field" style="margin:.6rem 0 0">
+          <label for="bidValue" class="muted small">Valor do lance</label>
+          <input type="number" inputmode="numeric" min="1" step="1" id="bidValue" value="${esc(ui.bidValue)}" enterkeyhint="done" style="font-size:2rem;text-align:center;font-weight:800">
+        </div>
+        <div class="steps">${stepBtn(-inc)}${stepBtn(inc)}${stepBtn(inc * 5)}${stepBtn(inc * 10)}</div>
+        <div class="err" id="bidErr"></div>
+        <div class="row">
+          <button class="btn" data-action="cancel-bid">Cancelar</button>
+          <button class="btn primary big" data-action="confirm-bid" id="bidOk">Confirmar lance</button>
+        </div>
+      </div>`;
+  }
+  const parseNum = (v) => (/^\d+$/.test(String(v).trim()) ? Number(v) : NaN);
+  function refreshBidCheck() {
+    const err = $('bidErr');
+    if (!err) return;
+    const e = R.validateBid(state, ui.selectedId, parseNum(ui.bidValue));
+    err.textContent = e || '';
+    $('bidOk').disabled = !!e;
+  }
+  function renderSheet() {
+    $sheetRoot.innerHTML = viewSheet();
+    refreshBidCheck();
+  }
+
+  // ---------- QR code ----------
+  let qrCache = { link: null, html: '' };
+  async function renderQr() {
+    const el = $('qr');
+    if (!el) return;
+    const link = roomLink();
+    if (qrCache.link === link) { el.innerHTML = qrCache.html; return; }
+    try {
+      if (!window.qrcode) await loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js');
+      const qr = window.qrcode(0, 'M');
+      qr.addData(link);
+      qr.make();
+      qrCache = { link, html: qr.createImgTag(6, 8, 'QR code da sala') };
+      const el2 = $('qr');
+      if (el2) el2.innerHTML = qrCache.html;
+    } catch (e) {
+      el.innerHTML = '<p class="muted small">QR code indisponível (sem internet?). Use o link abaixo.</p>';
+    }
+  }
+
+  // ---------- render principal ----------
+  function render() {
+    const activeId = document.activeElement && document.activeElement.id;
+    const caret = activeId && document.activeElement.selectionStart;
+    renderHeader();
+    let html;
+    if (!backend) html = viewHome();
+    else if (!code) html = viewHome();
+    else if (ui.loadError) html = `<section class="card"><h2>Não foi possível abrir a sala</h2><p>${esc(ui.loadError)}</p><button class="btn block" data-action="home">Voltar ao início</button></section>`;
+    else if (!loaded) html = `<section class="card center"><h2>Conectando à sala ${esc(code)}…</h2><p class="muted">Se demorar, confira a internet.</p></section>`;
+    else if (!state) html = `<section class="card"><h2>Sala ${esc(code)} não encontrada</h2><p class="muted">Confira o código com o leiloeiro.</p><button class="btn block" data-action="home">Voltar ao início</button></section>`;
+    else {
+      const r = role();
+      if (state.phase !== 'game') ui.selectedId = null;
+      html = r === 'host' ? viewHost() : r === 'player' ? viewPlayer(me()) : r === 'tv' ? viewTv() : viewJoin();
+    }
+    $app.innerHTML = html;
+    renderSheet();
+    refreshMyBid();
+    renderQr();
+    // destaca o palco quando chega um lance novo
+    if (state && state.phase === 'game') {
+      const c = R.currentBid(state);
+      const key = `${state.round}:${state.bids.length}:${c ? c.amount : 0}`;
+      if (lastBidKey && key !== lastBidKey && c) { const st = $('stage'); if (st) st.classList.add('flash'); }
+      lastBidKey = key;
+    }
+    if (activeId) {
+      const el = $(activeId);
+      if (el) { el.focus(); try { if (caret != null && el.setSelectionRange) el.setSelectionRange(caret, caret); } catch (e) { /* type=number */ } }
+    }
+  }
+
+  // ---------- inicialização ----------
+  async function start() {
+    render();
+    if (!conf.demo && !conf.dbUrl) return; // tela de configuração
+    try {
+      backend = conf.demo ? DemoBackend : FirebaseBackend;
+      await backend.init(conf.dbUrl);
+    } catch (e) {
+      backend = null;
+      $app.innerHTML = `<section class="card"><h2>Sem conexão com o banco</h2><p>${esc(errMsg(e))}</p>
+        <button class="btn block" data-action="reload">Tentar de novo</button>
+        <button class="btn block ghost" data-action="change-db" style="margin-top:.5rem">Trocar o banco de dados</button></section>`;
+      return;
+    }
+    if (code) {
+      setTimeout(() => { if (!loaded) { ui.loadError = 'A sala não respondeu em 15 segundos. Confira a internet e a URL do banco.'; loaded = true; render(); } }, 15000);
+      backend.subscribe(code, (raw) => {
+        loaded = true;
+        ui.loadError = null;
+        state = raw ? R.normalize(raw) : null;
+        render();
+      });
+    }
+    render();
+  }
+
+  // ---------- ações ----------
+  async function createRoom() {
+    if (!conf.demo && !online) { toast('Sem conexão com o banco. Confira a internet e a URL do banco.', true); return; }
+    const hostKey = randomString(16, 'abcdefghijklmnopqrstuvwxyz0123456789');
+    for (let tries = 0; tries < 5; tries++) {
+      const c = newRoomCode();
+      const initial = { ...R.initialState(), meta: { hostKey, createdAt: Date.now() } };
+      try {
+        if (await backend.create(c, JSON.parse(JSON.stringify(initial)))) {
+          ID.set('leilao:host:' + c, hostKey);
+          LS.set('leilao:lastHost' + (conf.demo ? ':demo' : ''), c);
+          goToRoom(c);
+          return;
+        }
+      } catch (e) { toast(errMsg(e), true); return; }
+    }
+    toast('Não foi possível criar a sala. Tente de novo.', true);
+  }
+
+  async function sendMyBid() {
+    const p = me();
+    const amount = parseNum(ui.myBid);
+    if (!p) return;
+    const btn = $('sendBid');
+    if (btn) btn.disabled = true;
+    const s = await dispatch({ type: 'BID', participantId: p.id, amount });
+    if (s) {
+      ui.myBid = '';
+      toast(`Lance de ${money(amount)} enviado!`);
+      if (navigator.vibrate) navigator.vibrate(60);
+    }
+    refreshMyBid();
+  }
+
+  async function confirmHostBid() {
+    const amount = parseNum(ui.bidValue);
+    const pid = ui.selectedId;
+    if (await dispatch({ type: 'BID', participantId: pid, amount })) {
+      ui.selectedId = null;
+      renderSheet();
+    }
+  }
+
+  function copyLink() {
+    const link = roomLink();
+    const done = () => toast('Link copiado!');
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(link).then(done, () => fallbackCopy());
+    else fallbackCopy();
+    function fallbackCopy() { const i = $('inviteLink'); if (i) { i.select(); document.execCommand('copy'); done(); } }
+  }
+
+  document.addEventListener('click', async (ev) => {
+    const el = ev.target.closest('[data-action]');
+    if (!el || el.disabled) return;
+    const id = Number(el.dataset.id);
+    switch (el.dataset.action) {
+      // início
+      case 'demo': ev.preventDefault(); location.href = location.pathname + '?demo=1'; break;
+      case 'leave-demo': ev.preventDefault(); location.href = location.pathname; break;
+      case 'change-db': ev.preventDefault(); LS.del('leilao:dbUrl'); location.href = location.pathname; break;
+      case 'create': el.disabled = true; await createRoom(); el.disabled = false; break;
+      case 'open-room': goToRoom(el.dataset.code); break;
+      case 'home': goHome(); break;
+      case 'reload': location.reload(); break;
+      // participante
+      case 'pick-name': ui.pickId = id; render(); { const pin = $('pin'); if (pin) pin.focus(); } break;
+      case 'watch': ui.watching = true; render(); break;
+      case 'logout':
+        if (role() === 'tv' || confirm('Sair desta sala neste celular? Para voltar, você vai precisar do seu PIN.')) {
+          ID.del(meKeyName());
+          ui.watching = false;
+          ui.tab = 'leilao';
+          render();
+        }
+        break;
+      case 'my-step': {
+        const cur = parseNum(ui.myBid);
+        ui.myBid = String(Math.max(0, (Number.isNaN(cur) ? R.suggestedBid(state) : cur) + Number(el.dataset.d)));
+        $('myBid').value = ui.myBid;
+        refreshMyBid();
+        break;
+      }
+      case 'send-bid': await sendMyBid(); break;
+      // leiloeiro
+      case 'copy-link': copyLink(); break;
+      case 'share-link': navigator.share({ title: 'Leilão de Presentes', text: `Entre no leilão (sala ${code})`, url: roomLink() }).catch(() => {}); break;
+      case 'remove':
+        if (confirm(`Remover ${R.findParticipant(state, id)?.name}?`)) await dispatch({ type: 'REMOVE_PARTICIPANT', id });
+        break;
+      case 'start':
+        ui.tab = 'leilao';
+        if (await dispatch({ type: 'START', order: R.shuffledOrder(state.participants) })) toast('🎲 Ordem dos presentes sorteada!');
+        break;
+      case 'tab': ui.tab = el.dataset.tab; render(); break;
+      case 'select':
+        ui.selectedId = id;
+        ui.bidValue = String(R.suggestedBid(state));
+        renderSheet();
+        { const input = $('bidValue'); if (input) input.select(); }
+        break;
+      case 'cancel-bid': ui.selectedId = null; renderSheet(); break;
+      case 'step': {
+        const cur = parseNum(ui.bidValue);
+        const base = Number.isNaN(cur) ? (R.currentBid(state)?.amount || 0) : cur;
+        ui.bidValue = String(Math.max(0, base + Number(el.dataset.d)));
+        $('bidValue').value = ui.bidValue;
+        refreshBidCheck();
+        break;
+      }
+      case 'confirm-bid': await confirmHostBid(); break;
+      case 'undo-bid': if (await dispatch({ type: 'UNDO_BID' })) toast('Último lance desfeito.'); break;
+      case 'hammer': {
+        const c = R.currentBid(state);
+        if (c && confirm(`Arrematar o ${R.giftLabel(state, R.giftOwnerId(state))} para ${R.findParticipant(state, c.participantId).name} por ${money(c.amount)}?`)) {
+          if (await dispatch({ type: 'HAMMER' })) toast('🔨 Arrematado!');
+        }
+        break;
+      }
+      case 'close-last': await dispatch({ type: 'CLOSE_LAST' }); break;
+      case 'undo-hammer': {
+        const w = state.wins[state.wins.length - 1];
+        if (w && confirm(`Desfazer o arremate do ${R.giftLabel(state, w.giftOwnerId)} (${R.findParticipant(state, w.participantId).name}, ${money(w.amount)})? O valor volta para o saldo.`)) {
+          if (await dispatch({ type: 'UNDO_HAMMER' })) { ui.tab = 'leilao'; render(); toast('Arremate desfeito, saldo devolvido.'); }
+        }
+        break;
+      }
+      case 'new-game':
+        if (confirm('Começar um novo jogo nesta sala? Todos os participantes, lances e resultados serão apagados.')) {
+          ui.tab = 'leilao';
+          await dispatch({ type: 'RESET' });
+        }
+        break;
+    }
+  });
+
+  document.addEventListener('submit', async (ev) => {
+    const form = ev.target.dataset.form;
+    if (!form) return;
+    ev.preventDefault();
+    if (form === 'db') {
+      const url = $('dbUrl').value.trim().replace(/\/+$/, '');
+      if (!/^https:\/\/[\w.-]+$/.test(url)) { toast('Cole a URL completa, começando com https://', true); return; }
+      LS.set('leilao:dbUrl', url);
+      location.href = location.pathname;
+    } else if (form === 'code') {
+      const c = $('roomCode').value.trim().toUpperCase();
+      if (!/^[A-Z0-9]{4,8}$/.test(c)) { toast('Código inválido.', true); return; }
+      goToRoom(c);
+    } else if (form === 'add') {
+      const input = $('nome');
+      if (await dispatch({ type: 'ADD_PARTICIPANT', name: input.value, pin: newPin() })) {
+        const fresh = $('nome');
+        if (fresh) { fresh.value = ''; fresh.focus(); }
+      }
+    } else if (form === 'join') {
+      const name = $('joinName').value;
+      const pin = newPin();
+      const s = await dispatch({ type: 'ADD_PARTICIPANT', name, pin });
+      if (s) {
+        const wanted = name.trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-BR');
+        const p = s.participants.find((x) => x.pin === pin && x.name.toLocaleLowerCase('pt-BR') === wanted);
+        if (p) { ID.set(meKeyName(), JSON.stringify({ id: p.id, pin })); state = s; render(); toast(`Bem-vindo(a), ${p.name}!`); }
+      }
+    } else if (form === 'pin') {
+      const p = R.findParticipant(state, ui.pickId);
+      const pin = $('pin').value.trim();
+      if (p && p.pin === pin) { ID.set(meKeyName(), JSON.stringify({ id: p.id, pin })); ui.pickId = null; render(); toast(`Bem-vindo(a) de volta, ${p.name}!`); }
+      else toast('PIN incorreto. Peça ao leiloeiro.', true);
+    }
+  });
+
+  document.addEventListener('change', async (ev) => {
+    const key = ev.target.dataset && ev.target.dataset.cfg;
+    if (!key) return;
+    let value;
+    if (ev.target.type === 'checkbox') value = ev.target.checked;
+    else if (ev.target.type === 'number') value = parseNum(ev.target.value);
+    else value = ev.target.value;
+    if (!(await dispatch({ type: 'SET_CONFIG', config: { [key]: value } }))) render(); // volta ao valor salvo
+  });
+
+  document.addEventListener('input', (ev) => {
+    if (ev.target.id === 'bidValue') { ui.bidValue = ev.target.value; refreshBidCheck(); }
+    if (ev.target.id === 'myBid') { ui.myBid = ev.target.value; refreshMyBid(); }
+  });
+
+  document.addEventListener('keydown', (ev) => {
+    if (ev.target.id === 'bidValue' && ev.key === 'Enter') { ev.preventDefault(); confirmHostBid(); }
+    if (ev.target.id === 'myBid' && ev.key === 'Enter') { ev.preventDefault(); if (!$('sendBid').disabled) sendMyBid(); }
+    if (ev.key === 'Escape' && ui.selectedId) { ui.selectedId = null; renderSheet(); }
+  });
+
+  start();
+  if (location.hash === '#testes') Testes.rodar();
+})();
+</script>
+</body>
+</html>
